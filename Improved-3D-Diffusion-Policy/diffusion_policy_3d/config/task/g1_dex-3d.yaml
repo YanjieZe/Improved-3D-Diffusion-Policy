@@ -1,0 +1,32 @@
+name: g1_task
+
+# Unitree G1 + Inspire/BrainCo hands: left arm+hand only, 13 DOF
+# [0:7] left_arm  [7:13] left_hand
+shape_meta: &shape_meta
+  obs:
+    point_cloud:
+      shape: [4096, 6]
+      type: point_cloud
+    agent_pos:
+      shape: [13]
+      type: low_dim
+  action:
+    shape: [13]
+
+
+dataset:
+  _target_: diffusion_policy_3d.dataset.gr1_dex_dataset_3d.GR1DexDataset3D
+  zarr_path: data/g1_task_zarr
+  horizon: ${horizon}
+  pad_before: ${eval:'${n_obs_steps}-1'}
+  pad_after: ${eval:'${n_action_steps}-1'}
+  seed: 42
+  val_ratio: 0.10
+  max_train_episodes: null
+
+  num_points: ${policy.pointcloud_encoder_cfg.num_points}
+
+  use_pc_augmentation: true
+  pc_jitter_std: 0.005   # meters, gaussian jitter on point cloud XYZ
+  pc_dropout_ratio: 0.05 # fraction of points replaced with duplicates each frame
+  agent_pos_noise_std: 0.0
